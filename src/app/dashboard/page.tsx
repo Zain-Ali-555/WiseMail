@@ -22,77 +22,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/use-auth";
 import { db } from "@/lib/firebase";
 
-const initialMailsForNewUser: Omit<MailData, 'userId'>[] = [
-    {
-    from: {
-      name: 'GitHub',
-      email: 'noreply@github.com',
-      avatar:
-        'https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png',
-    },
-    subject: '[your-repo] A new issue was created',
-    body: `
-      <p>Hey there,</p>
-      <p>A new issue has been created in your repository <strong>your-repo</strong>.</p>
-      <p><strong>Issue #123: Fix for the authentication flow</strong></p>
-      <p>A user reported a bug in the login page. Here is the code snippet they provided:</p>
-      <pre><code class="language-javascript">
-const handleLogin = (e) => {
-  e.preventDefault();
-  // The logic is missing here
-  console.log('User trying to log in');
-}
-      </code></pre>
-      <p>Please take a look when you have a moment.</p>
-      <p>Best,<br/>The GitHub Team</p>
-    `,
-    date: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-    read: false,
-  },
-  {
-    from: {
-      name: 'Vercel',
-      email: 'team@vercel.com',
-      avatar:
-        'https://assets.vercel.com/image/upload/front/favicon/vercel/vercel-icon.png',
-    },
-    subject: 'Deployment Successful: emailwise-app',
-    body: `
-      <p>Congratulations!</p>
-      <p>Your project <strong>emailwise-app</strong> has been deployed successfully.</p>
-      <p>You can view the deployment at: <a href="#">https://emailwise-app.vercel.app</a></p>
-      <p>Here is a quick start guide for your Next.js app:</p>
-      <pre><code class="language-bash">
-# Install dependencies
-npm install
-
-# Run development server
-npm run dev
-      </code></pre>
-      <p>Thank you for using Vercel.</p>
-    `,
-    date: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
-    read: false,
-  },
-  {
-    from: {
-      name: 'Alice Johnson',
-      email: 'alice@example.com',
-      avatar: 'https://i.pravatar.cc/150?u=alice@example.com',
-    },
-    subject: 'Meeting notes from today',
-    body: `
-      <p>Hi Team,</p>
-      <p>Here are the notes from our meeting today. The main takeaway was to focus on improving user engagement for Q3.</p>
-      <p>Let me know if I missed anything.</p>
-      <p>Thanks,</p>
-      <p>Alice</p>
-    `,
-    date: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-    read: true,
-  }
-];
-
 export default function DashboardPage() {
   const { toast } = useToast();
   const { user } = useAuth();
@@ -110,19 +39,10 @@ export default function DashboardPage() {
       orderBy("date", "desc")
     );
   
-    const unsubscribe = onSnapshot(q, async (querySnapshot) => {
-      if (querySnapshot.empty && !querySnapshot.metadata.hasPendingWrites) {
-        const batch = writeBatch(db);
-        initialMailsForNewUser.forEach(mail => {
-          const newMailRef = doc(collection(db, "mails"));
-          batch.set(newMailRef, { ...mail, userId: user.uid });
-        });
-        await batch.commit();
-      } else {
-         const userMails = querySnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as Mail));
-         setMails(userMails);
-         setLoading(false);
-      }
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const userMails = querySnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as Mail));
+      setMails(userMails);
+      setLoading(false);
     }, (err) => {
       console.error("Failed to fetch mails:", err);
       toast({
@@ -280,7 +200,7 @@ export default function DashboardPage() {
                 </CardHeader>
                 <CardContent>
                     <p className="text-muted-foreground">
-                        Click "Check for new mail" to fetch your emails.
+                        Click "Check for new mail" to start receiving emails.
                     </p>
                 </CardContent>
             </Card>

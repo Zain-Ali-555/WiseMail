@@ -7,6 +7,7 @@ import {
   Inbox,
   LogOut,
   Send,
+  Settings,
   Trash2,
   Users,
 } from "lucide-react";
@@ -25,14 +26,16 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { Icons } from "../icons";
 import { useAuth } from "@/hooks/use-auth";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
+import Link from "next/link";
 
 export function DashboardSidebar() {
   const { user } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
   const { toast } = useToast();
 
   const handleLogout = async () => {
@@ -64,38 +67,47 @@ export function DashboardSidebar() {
       <SidebarContent className="p-4 pt-0">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton isActive tooltip="Inbox">
-              <Inbox />
-              <span>Inbox</span>
-              <SidebarMenuBadge>1</SidebarMenuBadge>
-            </SidebarMenuButton>
+            <Link href="/dashboard" className="w-full">
+              <SidebarMenuButton isActive={pathname.endsWith('/dashboard')} tooltip="Inbox">
+                <Inbox />
+                <span>Inbox</span>
+              </SidebarMenuButton>
+            </Link>
+          </SidebarMenuItem>
+           <SidebarMenuItem>
+            <Link href="/dashboard/settings" className="w-full">
+              <SidebarMenuButton isActive={pathname.endsWith('/settings')} tooltip="Settings">
+                <Settings />
+                <span>Settings</span>
+              </SidebarMenuButton>
+            </Link>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Sent">
+            <SidebarMenuButton tooltip="Sent" disabled>
               <Send />
               <span>Sent</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Drafts">
+            <SidebarMenuButton tooltip="Drafts" disabled>
               <File />
               <span>Drafts</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Spam">
+            <SidebarMenuButton tooltip="Spam" disabled>
               <Users />
               <span>Spam</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Archive">
+            <SidebarMenuButton tooltip="Archive" disabled>
               <Archive />
               <span>Archive</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Trash">
+            <SidebarMenuButton tooltip="Trash" disabled>
               <Trash2 />
               <span>Trash</span>
             </SidebarMenuButton>
@@ -111,8 +123,8 @@ export function DashboardSidebar() {
               <AvatarFallback>{user?.email?.[0].toUpperCase() ?? 'U'}</AvatarFallback>
             </Avatar>
             <div className="flex flex-col">
-              <span className="font-semibold text-sm">{user?.displayName ?? 'User'}</span>
-              <span className="text-xs text-muted-foreground">{user?.email}</span>
+              <span className="font-semibold text-sm truncate max-w-28">{user?.displayName ?? 'User'}</span>
+              <span className="text-xs text-muted-foreground truncate max-w-28">{user?.email}</span>
             </div>
           </div>
            <SidebarMenu>
