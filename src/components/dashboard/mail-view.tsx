@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -43,7 +44,7 @@ export function MailView({ mail, onMarkAsRead, onUnsubscribe, ...props }: MailVi
     if (mail && !mail.read) {
       onMarkAsRead(mail.id);
     }
-  }, [mail, mail.read, onMarkAsRead]);
+  }, [mail, onMarkAsRead]);
 
 
   return (
