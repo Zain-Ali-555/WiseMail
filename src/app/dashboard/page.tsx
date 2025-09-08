@@ -63,11 +63,6 @@ export default function DashboardPage() {
     try {
       const mailRef = doc(db, "mails", id);
       await updateDoc(mailRef, { read: true });
-
-      // No need to manually update state, onSnapshot will do it.
-      toast({
-        title: "Email marked as read",
-      });
     } catch (error) {
        toast({
         variant: "destructive",
@@ -200,7 +195,7 @@ export default function DashboardPage() {
                 </CardHeader>
                 <CardContent>
                     <p className="text-muted-foreground">
-                        Click "Check for new mail" to start receiving emails.
+                        It looks like you don't have any mail. Click "Check for new mail" to see if anything has arrived.
                     </p>
                 </CardContent>
             </Card>

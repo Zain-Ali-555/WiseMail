@@ -13,10 +13,12 @@ import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { Mail } from "@/lib/types";
 import { extractAndDisplayCodeSnippets } from "@/ai/flows/extract-and-display-code-snippets";
+import { summarizeEmailContent } from "@/ai/flows/summarize-email-content";
 import { CodeBlock } from "./code-block";
 import { Skeleton } from "../ui/skeleton";
 import { Button } from "../ui/button";
-import { MailCheck, UserX } from "lucide-react";
+import { MailCheck, UserX, Sparkles, Loader } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 interface MailViewProps extends React.ComponentProps<typeof Dialog> {
   mail: Mail & { date: string };
@@ -25,11 +27,13 @@ interface MailViewProps extends React.ComponentProps<typeof Dialog> {
 }
 
 export function MailView({ mail, onMarkAsRead, onUnsubscribe, ...props }: MailViewProps) {
+  const { toast } = useToast();
   const [loadingSnippets, setLoadingSnippets] = React.useState(true);
   const [codeSnippets, setCodeSnippets] = React.useState<string[]>([]);
+  const [loadingSummary, setLoadingSummary] = React.useState(false);
 
   React.useEffect(() => {
-    if (mail) {
+    if (props.open && mail) {
       setLoadingSnippets(true);
       extractAndDisplayCodeSnippets({ emailBody: mail.body })
         .then((result) => {
@@ -38,13 +42,33 @@ export function MailView({ mail, onMarkAsRead, onUnsubscribe, ...props }: MailVi
         .catch(console.error)
         .finally(() => setLoadingSnippets(false));
     }
-  }, [mail]);
+  }, [props.open, mail]);
   
   React.useEffect(() => {
-    if (mail && !mail.read) {
+    if (props.open && mail && !mail.read) {
       onMarkAsRead(mail.id);
     }
-  }, [mail, onMarkAsRead]);
+  }, [props.open, mail, onMarkAsRead]);
+
+  const handleSummarize = async () => {
+    setLoadingSummary(true);
+    try {
+      const result = await summarizeEmailContent({ emailContent: mail.body });
+      toast({
+        title: "Email Summary",
+        description: result.summary,
+        duration: 15000,
+      });
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Summarization Failed",
+        description: "Could not generate a summary for this email.",
+      });
+    } finally {
+      setLoadingSummary(false);
+    }
+  };
 
 
   return (
@@ -91,12 +115,16 @@ export function MailView({ mail, onMarkAsRead, onUnsubscribe, ...props }: MailVi
         )}
         
         <Separator />
-        <div className="py-4 flex gap-2">
+        <div className="py-4 flex gap-2 flex-wrap">
+            <Button variant="secondary" onClick={handleSummarize} disabled={loadingSummary}>
+                {loadingSummary ? <Loader className="mr-2 animate-spin" /> : <Sparkles className="mr-2" />}
+                Summarize
+            </Button>
             {!mail.read && <Button variant="secondary" onClick={() => onMarkAsRead(mail.id)}>
-                <MailCheck className="mr-2 h-4 w-4" /> Mark as Read
+                <MailCheck className="mr-2" /> Mark as Read
             </Button>}
             <Button variant="ghost" className="text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => onUnsubscribe(mail)}>
-                <UserX className="mr-2 h-4 w-4" /> Unsubscribe
+                <UserX className="mr-2" /> Unsubscribe
             </Button>
         </div>
       </DialogContent>
