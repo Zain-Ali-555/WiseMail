@@ -1,3 +1,4 @@
+
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
@@ -24,6 +25,11 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  experimental: {
+    allowedDevOrigins: [
+        "https://9000-firebase-studio-1757330469322.cluster-isls3qj2gbd5qs4jkjqvhahfv6.cloudworkstations.dev"
+    ]
+  }
 };
 
 export default nextConfig;
