@@ -14,7 +14,7 @@ import { collection, onSnapshot, query, where, writeBatch, doc, updateDoc, addDo
 
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import type { Mail } from "@/lib/types";
+import type { Mail, MailData } from "@/lib/types";
 import { MailView } from "@/components/dashboard/mail-view";
 import { MailList } from "@/components/dashboard/mail-list";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,7 +22,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/use-auth";
 import { db } from "@/lib/firebase";
 
-const initialMails = [
+const initialMailsForNewUser: Omit<MailData, 'userId'>[] = [
     {
     from: {
       name: 'GitHub',
@@ -112,22 +112,30 @@ export default function DashboardPage() {
     );
   
     const unsubscribe = onSnapshot(q, async (querySnapshot) => {
-      if (querySnapshot.empty && isFirstLoad) {
+      // isFirstLoad is used to check if this is the very first time the component loads for this user session.
+      // querySnapshot.metadata.hasPendingWrites is true for local changes, so we wait for server data.
+      if (isFirstLoad && !querySnapshot.metadata.hasPendingWrites) {
         setIsFirstLoad(false);
-        // First time user, let's add some initial emails
-        const batch = writeBatch(db);
-        initialMails.forEach(mail => {
-          const newMailRef = doc(collection(db, "mails"));
-          batch.set(newMailRef, { ...mail, userId: user.uid });
-        });
-        await batch.commit();
-        // The snapshot listener will be triggered again with the new data
-      } else {
+        if (querySnapshot.empty) {
+          // If the user has no emails, populate their inbox with initial data.
+          const batch = writeBatch(db);
+          initialMailsForNewUser.forEach(mail => {
+            const newMailRef = doc(collection(db, "mails"));
+            batch.set(newMailRef, { ...mail, userId: user.uid });
+          });
+          await batch.commit();
+          // The onSnapshot listener will then be automatically triggered again by Firestore with the new data.
+        } else {
+           const userMails = querySnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as Mail));
+           setMails(userMails);
+           setLoading(false);
+        }
+      } else if (!querySnapshot.metadata.hasPendingWrites) {
+        // Subsequent updates from Firestore
         const userMails = querySnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as Mail));
         setMails(userMails);
-        setIsFirstLoad(false);
+        setLoading(false);
       }
-      setLoading(false);
     }, (err) => {
       console.error("Failed to fetch mails:", err);
       toast({
@@ -265,7 +273,7 @@ export default function DashboardPage() {
         <Button onClick={handleCheckForMail}>Check for new mail</Button>
       </header>
       <div className="flex-1 overflow-y-auto p-4">
-        {formattedMails && (
+        {formattedMails && formattedMails.length > 0 && (
           <MailList
             mails={formattedMails}
             onSelectMail={(mail) => {
@@ -275,7 +283,7 @@ export default function DashboardPage() {
             onMarkAsRead={handleMarkAsRead}
           />
         )}
-        {formattedMails?.length === 0 && (
+        {mails?.length === 0 && (
           <div className="flex h-full items-center justify-center">
             <Card className="w-full max-w-md text-center">
                 <CardHeader>
