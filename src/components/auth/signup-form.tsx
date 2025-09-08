@@ -54,7 +54,7 @@ export function SignupForm() {
     try {
       await createUserWithEmailAndPassword(auth, values.email, values.password);
       // The redirect is handled by the layout component, no need to push here.
-    } catch (error: any)
+    } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Sign Up Failed",
