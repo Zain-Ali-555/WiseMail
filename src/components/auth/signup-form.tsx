@@ -54,15 +54,17 @@ export function SignupForm() {
   // Effect to handle the result of the redirect
   React.useEffect(() => {
     const handleRedirectResult = async () => {
+      // Set loading state as soon as the component mounts to check for a redirect result.
       setIsGoogleLoading(true);
       try {
         const result = await getRedirectResult(auth);
         if (result) {
+          // A result means the user has successfully signed in via redirect.
           toast({
             title: "Account Created",
             description: "Redirecting to your dashboard...",
           });
-          router.push("/dashboard");
+          // No need to call router.push here, the main layout effect will handle it.
         }
       } catch (error: any) {
         toast({
@@ -71,6 +73,7 @@ export function SignupForm() {
           description: error.message,
         });
       } finally {
+        // We are no longer in the middle of a Google sign-in flow.
         setIsGoogleLoading(false);
       }
     };
