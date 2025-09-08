@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useRouter } from "next/navigation";
-import { createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { createUserWithEmailAndPassword, GoogleAuthProvider, signInWithRedirect, getRedirectResult } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
 import { Button } from "@/components/ui/button";
@@ -51,6 +51,33 @@ export function SignupForm() {
     },
   });
 
+  // Effect to handle the result of the redirect
+  React.useEffect(() => {
+    const handleRedirectResult = async () => {
+      setIsGoogleLoading(true);
+      try {
+        const result = await getRedirectResult(auth);
+        if (result) {
+          toast({
+            title: "Account Created",
+            description: "Redirecting to your dashboard...",
+          });
+          router.push("/dashboard");
+        }
+      } catch (error: any) {
+        toast({
+          variant: "destructive",
+          title: "Sign Up Failed",
+          description: error.message,
+        });
+      } finally {
+        setIsGoogleLoading(false);
+      }
+    };
+    handleRedirectResult();
+  }, [router, toast]);
+
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
@@ -75,19 +102,14 @@ export function SignupForm() {
     setIsGoogleLoading(true);
     try {
       const provider = new GoogleAuthProvider();
-      await signInWithPopup(auth, provider);
-      toast({
-        title: "Account Created",
-        description: "Redirecting to your dashboard...",
-      });
-      router.push("/dashboard");
+      // We initiate the redirect here. The result is handled by the useEffect hook.
+      await signInWithRedirect(auth, provider);
     } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Sign Up Failed",
         description: error.message,
       });
-    } finally {
       setIsGoogleLoading(false);
     }
   }
@@ -144,7 +166,7 @@ export function SignupForm() {
             )}
           />
           <Button disabled={isLoading || isGoogleLoading}>
-            {isLoading && (
+            {(isLoading || isGoogleLoading) && (
               <svg
                 className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
                 xmlns="http://www.w3.org/2000/svg"
