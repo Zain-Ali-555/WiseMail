@@ -9,7 +9,7 @@ import {
   UserX,
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
-import { collection, doc, onSnapshot, query, setDoc, where, getDocs, writeBatch, orderBy, updateDoc, addDoc } from "firebase/firestore";
+import { collection, onSnapshot, query, where, writeBatch, doc, updateDoc, addDoc, orderBy } from "firebase/firestore";
 
 
 import { Button } from "@/components/ui/button";
@@ -99,6 +99,8 @@ export default function DashboardPage() {
   const [mails, setMails] = React.useState<Mail[] | null>(null);
   const [selectedMail, setSelectedMail] = React.useState<Mail | null>(null);
   const [loading, setLoading] = React.useState(true);
+  const [isFirstLoad, setIsFirstLoad] = React.useState(true);
+
 
   React.useEffect(() => {
     if (!user) return;
@@ -110,7 +112,8 @@ export default function DashboardPage() {
     );
   
     const unsubscribe = onSnapshot(q, async (querySnapshot) => {
-      if (querySnapshot.empty) {
+      if (querySnapshot.empty && isFirstLoad) {
+        setIsFirstLoad(false);
         // First time user, let's add some initial emails
         const batch = writeBatch(db);
         initialMails.forEach(mail => {
@@ -118,9 +121,11 @@ export default function DashboardPage() {
           batch.set(newMailRef, { ...mail, userId: user.uid });
         });
         await batch.commit();
+        // The snapshot listener will be triggered again with the new data
       } else {
         const userMails = querySnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as Mail));
         setMails(userMails);
+        setIsFirstLoad(false);
       }
       setLoading(false);
     }, (err) => {
@@ -135,7 +140,7 @@ export default function DashboardPage() {
     });
   
     return () => unsubscribe();
-  }, [user, toast]);
+  }, [user, toast, isFirstLoad]);
 
 
   const handleMarkAsRead = async (id: string) => {
@@ -230,7 +235,8 @@ export default function DashboardPage() {
   };
 
   const formattedMails = React.useMemo(() => {
-    return mails?.map(mail => ({
+    if (mails === null) return null;
+    return mails.map(mail => ({
       ...mail,
       date: formatDistanceToNow(new Date(mail.date), { addSuffix: true })
     }))
@@ -305,4 +311,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
