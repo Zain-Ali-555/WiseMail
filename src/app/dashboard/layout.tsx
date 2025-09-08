@@ -1,0 +1,17 @@
+import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
+import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <SidebarProvider>
+      <div className="flex min-h-screen">
+        <DashboardSidebar />
+        <SidebarInset className="flex-1">{children}</SidebarInset>
+      </div>
+    </SidebarProvider>
+  );
+}
