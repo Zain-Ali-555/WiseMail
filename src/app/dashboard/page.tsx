@@ -9,12 +9,12 @@ import {
   UserX,
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
-import { collection, onSnapshot, query, where, writeBatch, doc, updateDoc, addDoc, orderBy } from "firebase/firestore";
+import { collection, onSnapshot, query, where, doc, updateDoc, addDoc, orderBy } from "firebase/firestore";
 
 
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import type { Mail, MailData } from "@/lib/types";
+import type { Mail } from "@/lib/types";
 import { MailView } from "@/components/dashboard/mail-view";
 import { MailList } from "@/components/dashboard/mail-list";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
