@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useRouter } from "next/navigation";
-import { createUserWithEmailAndPassword, GoogleAuthProvider, signInWithRedirect, getRedirectResult } from "firebase/auth";
+import { createUserWithEmailAndPassword, GoogleAuthProvider, signInWithRedirect } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
 import { Button } from "@/components/ui/button";
@@ -51,36 +51,6 @@ export function SignupForm() {
     },
   });
 
-  // Effect to handle the result of the redirect
-  React.useEffect(() => {
-    const handleRedirectResult = async () => {
-      // Set loading state as soon as the component mounts to check for a redirect result.
-      setIsGoogleLoading(true);
-      try {
-        const result = await getRedirectResult(auth);
-        if (result) {
-          // A result means the user has successfully signed in via redirect.
-          toast({
-            title: "Account Created",
-            description: "Redirecting to your dashboard...",
-          });
-          // No need to call router.push here, the main layout effect will handle it.
-        }
-      } catch (error: any) {
-        toast({
-          variant: "destructive",
-          title: "Sign Up Failed",
-          description: error.message,
-        });
-      } finally {
-        // We are no longer in the middle of a Google sign-in flow.
-        setIsGoogleLoading(false);
-      }
-    };
-    handleRedirectResult();
-  }, [router, toast]);
-
-
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
@@ -105,7 +75,7 @@ export function SignupForm() {
     setIsGoogleLoading(true);
     try {
       const provider = new GoogleAuthProvider();
-      // We initiate the redirect here. The result is handled by the useEffect hook.
+      // We initiate the redirect here. The result is handled by the AuthProvider.
       await signInWithRedirect(auth, provider);
     } catch (error: any) {
       toast({
