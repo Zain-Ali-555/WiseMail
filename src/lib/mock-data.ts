@@ -1,12 +1,12 @@
-import type { Mail } from './types';
 
-export const mails: Mail[] = [
+import type { Mail, MailData } from './types';
+
+export const mails: MailData[] = [
   {
-    id: '1',
     from: {
       name: 'GitHub',
       email: 'noreply@github.com',
-      avatar: '/avatars/01.png',
+      avatar: 'https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png',
     },
     subject: '[your-repo] A new issue was created',
     body: `
@@ -24,15 +24,14 @@ const handleLogin = (e) => {
       <p>Please take a look when you have a moment.</p>
       <p>Best,<br/>The GitHub Team</p>
     `,
-    date: '2 hours ago',
+    date: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
     read: false,
   },
   {
-    id: '2',
     from: {
       name: 'Vercel',
       email: 'team@vercel.com',
-      avatar: '/avatars/02.png',
+      avatar: 'https://assets.vercel.com/image/upload/front/favicon/vercel/vercel-icon.png',
     },
     subject: 'Deployment Successful: emailwise-app',
     body: `
@@ -49,15 +48,14 @@ npm run dev
       </code></pre>
       <p>Thank you for using Vercel.</p>
     `,
-    date: '5 hours ago',
+    date: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
     read: false,
   },
   {
-    id: '3',
     from: {
       name: 'Alice Johnson',
       email: 'alice@example.com',
-      avatar: '/avatars/03.png',
+      avatar: 'https://i.pravatar.cc/150?u=alice@example.com',
     },
     subject: 'Meeting notes from today',
     body: `
@@ -67,15 +65,14 @@ npm run dev
       <p>Thanks,</p>
       <p>Alice</p>
     `,
-    date: '1 day ago',
+    date: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
     read: true,
   },
   {
-    id: '4',
     from: {
       name: 'Stack Overflow',
       email: 'digest@stackoverflow.com',
-      avatar: '/avatars/04.png',
+      avatar: 'https://cdn.sstatic.net/Sites/stackoverflow/Img/favicon.ico',
     },
     subject: 'Your Weekly Stack Overflow Digest',
     body: `
@@ -93,15 +90,14 @@ hello_world()
       </code></pre>
       <p>Stay curious!</p>
     `,
-    date: '2 days ago',
+    date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
     read: true,
   },
   {
-    id: '5',
     from: {
       name: 'Bob Williams',
       email: 'bob@example.com',
-      avatar: '/avatars/05.png',
+      avatar: 'https://i.pravatar.cc/150?u=bob@example.com',
     },
     subject: 'Quick question about the new API',
     body: `
@@ -109,7 +105,7 @@ hello_world()
       <p>I was looking at the new API documentation and had a question about the authentication endpoint. Is it expecting a Bearer token?</p>
       <p>Thanks,<br/>Bob</p>
     `,
-    date: '3 days ago',
+    date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
     read: false,
   },
 ];

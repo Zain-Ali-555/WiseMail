@@ -1,5 +1,4 @@
-export type Mail = {
-  id: string;
+export type MailData = {
   from: {
     name: string;
     email: string;
@@ -9,4 +8,8 @@ export type Mail = {
   body: string;
   date: string;
   read: boolean;
+};
+
+export type Mail = MailData & {
+  id: string;
 };

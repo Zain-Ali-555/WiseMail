@@ -18,7 +18,7 @@ import { Button } from "../ui/button";
 import { MailCheck, UserX } from "lucide-react";
 
 interface MailViewProps extends React.ComponentProps<typeof Dialog> {
-  mail: Mail;
+  mail: Mail & { date: string };
   onMarkAsRead: (id: string) => void;
   onUnsubscribe: (mail: Mail) => void;
 }
@@ -38,6 +38,13 @@ export function MailView({ mail, onMarkAsRead, onUnsubscribe, ...props }: MailVi
         .finally(() => setLoadingSnippets(false));
     }
   }, [mail]);
+  
+  React.useEffect(() => {
+    if (mail && !mail.read) {
+      onMarkAsRead(mail.id);
+    }
+  }, [mail, mail.read, onMarkAsRead]);
+
 
   return (
     <Dialog {...props}>
@@ -49,7 +56,7 @@ export function MailView({ mail, onMarkAsRead, onUnsubscribe, ...props }: MailVi
         <Separator />
         <div className="flex items-center space-x-4 py-4">
           <Avatar>
-            <AvatarImage src={mail.from.avatar} alt={mail.from.name} />
+            <AvatarImage src={mail.from.avatar} alt={mail.from.name} data-ai-hint="company logo"/>
             <AvatarFallback>{mail.from.name.charAt(0).toUpperCase()}</AvatarFallback>
           </Avatar>
           <div className="grid gap-1">
@@ -84,9 +91,9 @@ export function MailView({ mail, onMarkAsRead, onUnsubscribe, ...props }: MailVi
         
         <Separator />
         <div className="py-4 flex gap-2">
-            <Button variant="secondary" onClick={() => onMarkAsRead(mail.id)}>
+            {!mail.read && <Button variant="secondary" onClick={() => onMarkAsRead(mail.id)}>
                 <MailCheck className="mr-2 h-4 w-4" /> Mark as Read
-            </Button>
+            </Button>}
             <Button variant="ghost" className="text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => onUnsubscribe(mail)}>
                 <UserX className="mr-2 h-4 w-4" /> Unsubscribe
             </Button>

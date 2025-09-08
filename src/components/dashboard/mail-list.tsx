@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/tooltip";
 
 interface MailListProps {
-  mails: Mail[];
+  mails: (Mail & { date: string })[];
   onSelectMail: (mail: Mail) => void;
   onMarkAsRead: (id: string) => void;
 }
@@ -34,7 +34,7 @@ export function MailList({ mails, onSelectMail, onMarkAsRead }: MailListProps) {
             <div className="flex w-full items-center">
               <div className="flex items-center gap-4">
                 <Avatar className="h-8 w-8">
-                  <AvatarImage src={mail.from.avatar} alt={mail.from.name} />
+                  <AvatarImage src={mail.from.avatar} alt={mail.from.name} data-ai-hint="company logo"/>
                   <AvatarFallback>
                     {mail.from.name.charAt(0).toUpperCase()}
                   </AvatarFallback>
