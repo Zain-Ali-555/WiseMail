@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -5,6 +6,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useRouter } from "next/navigation";
+import { getAuth, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { app } from "@/lib/firebase";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -33,10 +36,13 @@ const formSchema = z
     path: ["confirmPassword"],
   });
 
+const auth = getAuth(app);
+
 export function SignupForm() {
   const router = useRouter();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = React.useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -47,19 +53,47 @@ export function SignupForm() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    console.log(values);
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      await createUserWithEmailAndPassword(auth, values.email, values.password);
       toast({
         title: "Account Created",
         description: "Redirecting to your dashboard...",
       });
       router.push("/dashboard");
-    }, 1500);
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Sign Up Failed",
+        description: error.message,
+      });
+    } finally {
+      setIsLoading(false);
+    }
   }
+
+  async function handleGoogleSignIn() {
+    setIsGoogleLoading(true);
+    try {
+      const provider = new GoogleAuthProvider();
+      await signInWithPopup(auth, provider);
+      toast({
+        title: "Account Created",
+        description: "Redirecting to your dashboard...",
+      });
+      router.push("/dashboard");
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Sign Up Failed",
+        description: error.message,
+      });
+    } finally {
+      setIsGoogleLoading(false);
+    }
+  }
+
 
   return (
     <div className="grid gap-6">
@@ -77,7 +111,7 @@ export function SignupForm() {
                     autoCapitalize="none"
                     autoComplete="email"
                     autoCorrect="off"
-                    disabled={isLoading}
+                    disabled={isLoading || isGoogleLoading}
                     {...field}
                   />
                 </FormControl>
@@ -92,7 +126,7 @@ export function SignupForm() {
               <FormItem>
                 <FormLabel>Password</FormLabel>
                 <FormControl>
-                  <Input type="password" disabled={isLoading} {...field} />
+                  <Input type="password" disabled={isLoading || isGoogleLoading} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -105,13 +139,13 @@ export function SignupForm() {
               <FormItem>
                 <FormLabel>Confirm Password</FormLabel>
                 <FormControl>
-                  <Input type="password" disabled={isLoading} {...field} />
+                  <Input type="password" disabled={isLoading || isGoogleLoading} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
-          <Button disabled={isLoading}>
+          <Button disabled={isLoading || isGoogleLoading}>
             {isLoading && (
               <svg
                 className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
@@ -148,8 +182,31 @@ export function SignupForm() {
           </span>
         </div>
       </div>
-      <Button variant="outline" type="button" disabled={isLoading}>
-        <Icons.google className="mr-2 h-4 w-4" />
+       <Button variant="outline" type="button" disabled={isLoading || isGoogleLoading} onClick={handleGoogleSignIn}>
+        {isGoogleLoading ? (
+            <svg
+                className="animate-spin -ml-1 mr-3 h-5 w-5 text-foreground"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  className="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                ></circle>
+                <path
+                  className="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                ></path>
+              </svg>
+        ) : (
+            <Icons.google className="mr-2 h-4 w-4" />
+        )}
         Sign up with Google
       </Button>
     </div>
