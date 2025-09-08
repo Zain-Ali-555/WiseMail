@@ -26,11 +26,9 @@ import { Separator } from "@/components/ui/separator";
 import { Icons } from "../icons";
 import { useAuth } from "@/hooks/use-auth";
 import { useRouter } from "next/navigation";
-import { getAuth, signOut } from "firebase/auth";
-import { app } from "@/lib/firebase";
+import { signOut } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
-
-const auth = getAuth(app);
 
 export function DashboardSidebar() {
   const { user } = useAuth();

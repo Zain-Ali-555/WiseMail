@@ -1,12 +1,10 @@
 
 "use client";
 
-import { getAuth, User } from "firebase/auth";
+import { User } from "firebase/auth";
 import { createContext } from "react";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { app } from "@/lib/firebase";
-
-const auth = getAuth(app);
+import { auth } from "@/lib/firebase";
 
 interface AuthContext {
   user: User | null | undefined;
