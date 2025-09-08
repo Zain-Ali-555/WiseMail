@@ -5,7 +5,6 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { useRouter } from "next/navigation";
 import { createUserWithEmailAndPassword, GoogleAuthProvider, signInWithRedirect } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
@@ -37,7 +36,6 @@ const formSchema = z
   });
 
 export function SignupForm() {
-  const router = useRouter();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = React.useState(false);
@@ -55,12 +53,8 @@ export function SignupForm() {
     setIsLoading(true);
     try {
       await createUserWithEmailAndPassword(auth, values.email, values.password);
-      toast({
-        title: "Account Created",
-        description: "Redirecting to your dashboard...",
-      });
-      router.push("/dashboard");
-    } catch (error: any) {
+      // The redirect is handled by the layout component, no need to push here.
+    } catch (error: any)
       toast({
         variant: "destructive",
         title: "Sign Up Failed",

@@ -2,7 +2,7 @@
 "use client";
 
 import { User } from "firebase/auth";
-import { createContext, useEffect } from "react";
+import { createContext, useEffect, useState } from "react";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { auth } from "@/lib/firebase";
 import { getRedirectResult } from "firebase/auth";
@@ -17,28 +17,31 @@ export const authContext = createContext<AuthContext | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, loading, error] = useAuthState(auth);
+  const [isRedirecting, setIsRedirecting] = useState(true);
 
   useEffect(() => {
-    // This effect will run once on initial load.
-    // It's the perfect place to handle the redirect result from Google Sign-In.
+    // This effect runs once on initial load to handle the redirect result from Google Sign-In.
     const handleRedirect = async () => {
       try {
         // This will be null if there was no redirect, or contain the user if login was successful.
+        // The `useAuthState` hook will automatically pick up the new user session.
         await getRedirectResult(auth);
-        // We don't need to do anything with the result here.
-        // The `useAuthState` hook will automatically pick up the new user session
-        // and update the `user` variable, which will trigger the correct redirects
-        // in the layouts.
       } catch (e) {
         // Handle any errors from the redirect flow if necessary
         console.error("Error during redirect sign-in:", e);
+      } finally {
+        // Whether it succeeded or failed, the redirect attempt is over.
+        setIsRedirecting(false);
       }
     };
     handleRedirect();
   }, []); // Empty dependency array means this runs only once when the app loads.
 
+  // We are loading if the initial user state is loading OR if we are still processing a redirect.
+  const isLoading = loading || isRedirecting;
+
   return (
-    <authContext.Provider value={{ user, loading, error }}>
+    <authContext.Provider value={{ user, loading: isLoading, error }}>
       {children}
     </authContext.Provider>
   );
