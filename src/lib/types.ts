@@ -1,3 +1,4 @@
+
 export type MailData = {
   from: {
     name: string;
@@ -8,8 +9,9 @@ export type MailData = {
   body: string;
   date: string;
   read: boolean;
+  userId: string;
 };
 
-export type Mail = MailData & {
+export type Mail = Omit<MailData, "userId"> & {
   id: string;
 };
