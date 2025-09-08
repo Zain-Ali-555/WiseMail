@@ -99,7 +99,6 @@ export default function DashboardPage() {
   const [mails, setMails] = React.useState<Mail[] | null>(null);
   const [selectedMail, setSelectedMail] = React.useState<Mail | null>(null);
   const [loading, setLoading] = React.useState(true);
-  const [isFirstLoad, setIsFirstLoad] = React.useState(true);
 
 
   React.useEffect(() => {
@@ -112,29 +111,17 @@ export default function DashboardPage() {
     );
   
     const unsubscribe = onSnapshot(q, async (querySnapshot) => {
-      // isFirstLoad is used to check if this is the very first time the component loads for this user session.
-      // querySnapshot.metadata.hasPendingWrites is true for local changes, so we wait for server data.
-      if (isFirstLoad && !querySnapshot.metadata.hasPendingWrites) {
-        setIsFirstLoad(false);
-        if (querySnapshot.empty) {
-          // If the user has no emails, populate their inbox with initial data.
-          const batch = writeBatch(db);
-          initialMailsForNewUser.forEach(mail => {
-            const newMailRef = doc(collection(db, "mails"));
-            batch.set(newMailRef, { ...mail, userId: user.uid });
-          });
-          await batch.commit();
-          // The onSnapshot listener will then be automatically triggered again by Firestore with the new data.
-        } else {
-           const userMails = querySnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as Mail));
-           setMails(userMails);
-           setLoading(false);
-        }
-      } else if (!querySnapshot.metadata.hasPendingWrites) {
-        // Subsequent updates from Firestore
-        const userMails = querySnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as Mail));
-        setMails(userMails);
-        setLoading(false);
+      if (querySnapshot.empty && !querySnapshot.metadata.hasPendingWrites) {
+        const batch = writeBatch(db);
+        initialMailsForNewUser.forEach(mail => {
+          const newMailRef = doc(collection(db, "mails"));
+          batch.set(newMailRef, { ...mail, userId: user.uid });
+        });
+        await batch.commit();
+      } else {
+         const userMails = querySnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as Mail));
+         setMails(userMails);
+         setLoading(false);
       }
     }, (err) => {
       console.error("Failed to fetch mails:", err);
@@ -148,7 +135,7 @@ export default function DashboardPage() {
     });
   
     return () => unsubscribe();
-  }, [user, toast, isFirstLoad]);
+  }, [user, toast]);
 
 
   const handleMarkAsRead = async (id: string) => {
