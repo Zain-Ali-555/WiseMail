@@ -1,12 +1,16 @@
+// IMPORTANT: This file is used to serve the emails. Do not edit it.
+import {NextResponse} from 'next/server';
+import {MailData} from '@/lib/types';
+import {v4 as uuidv4} from 'uuid';
 
-import type { Mail, MailData } from './types';
-
-export const mails: MailData[] = [
+// In-memory "database"
+let mails: MailData[] = [
   {
     from: {
       name: 'GitHub',
       email: 'noreply@github.com',
-      avatar: 'https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png',
+      avatar:
+        'https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png',
     },
     subject: '[your-repo] A new issue was created',
     body: `
@@ -31,7 +35,8 @@ const handleLogin = (e) => {
     from: {
       name: 'Vercel',
       email: 'team@vercel.com',
-      avatar: 'https://assets.vercel.com/image/upload/front/favicon/vercel/vercel-icon.png',
+      avatar:
+        'https://assets.vercel.com/image/upload/front/favicon/vercel/vercel-icon.png',
     },
     subject: 'Deployment Successful: emailwise-app',
     body: `
@@ -109,3 +114,9 @@ hello_world()
     read: false,
   },
 ];
+
+let initializedMails = mails.map((mail) => ({...mail, id: uuidv4()}));
+
+export async function GET() {
+  return NextResponse.json({mails: initializedMails});
+}
